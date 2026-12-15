@@ -65,15 +65,31 @@ BLE_CHAR_UUID = "0000f001-0000-1000-8000-00805f9b34fb"
 BLE_WAKE_PAYLOAD_ON = b"\x01"
 BLE_WAKE_PAYLOAD_OFF = b"\x00"
 BLE_WAKE_PULSE: tuple[bytes, bytes] = (BLE_WAKE_PAYLOAD_ON, BLE_WAKE_PAYLOAD_OFF)
-# Small gap between the two writes. Mirrors the mobile/desktop reference
-# implementations which use a 1ms gap with `withoutResponse` writes.
+# Small gap between the two writes. The official app (HCI snoop, fw 1.8.46)
+# sends them ~6-9ms apart as Write Commands.
 BLE_WAKE_PULSE_GAP_SECONDS = 0.001
+
+# 1.8.x firmware also exposes a JSON "UART" on 0xFFF0: notify on FFF1, commands
+# on FFF2. The app subscribes to FFF1, pulses F001, then polls getInfo every
+# ~500ms and stays connected until well after the frame reports Wi-Fi up
+# ("sta":2 with "sip"), ~3s after the pulse. We used to disconnect ~20-70ms
+# after the pulse, and the 1.8.x frames behind a proxy then often stayed
+# asleep; holding the link like the app does is the working hypothesis.
+BLE_NOTIFY_CHAR_UUID = "0000fff1-0000-1000-8000-00805f9b34fb"
+BLE_CMD_CHAR_UUID = "0000fff2-0000-1000-8000-00805f9b34fb"
+BLE_CMD_GET_INFO = b'{"cmd":"getInfo"}\r\n'
+BLE_GET_INFO_INTERVAL_SECONDS = 0.5
+# Max time to keep the link up waiting for "sta":2 (the app holds ~8s).
+BLE_WAKE_WIFI_TIMEOUT_SECONDS = 10.0
+# Firmware without FFF1/FFF2 (e.g. 0.3.x): just keep the link up briefly so
+# queued writes get on air before disconnecting.
+BLE_WAKE_POST_PULSE_HOLD_SECONDS = 1.0
 
 # Backwards compatibility: older call sites may still import BLE_WAKE_PAYLOAD.
 BLE_WAKE_PAYLOAD = BLE_WAKE_PAYLOAD_ON
 
-# 0xFFF0 is the device's communication GATT service. We use it only for
-# advertisement discovery — it is not a wake target.
+# 0xFFF0 is the device's communication GATT service (see BLE_NOTIFY/CMD above).
+# Used for advertisement discovery; it is not the wake target.
 BLE_ALT_SERVICE_UUID = "0000fff0-0000-1000-8000-00805f9b34fb"
 
 # Manufacturer / company identifier observed in advertisements (little-endian in

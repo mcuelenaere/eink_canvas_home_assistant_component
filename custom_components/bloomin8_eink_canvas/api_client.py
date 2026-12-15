@@ -372,7 +372,7 @@ class EinkCanvasApiClient:
                     await asyncio.sleep(settle)
 
             _LOGGER.debug(
-                "%s summary (host=%s, mac=%s, mode=%s, connect_dt=%s, write_dt=%s, release_dt=%s, release_ok=%s, disconnect_dt=%s, disconnect_timeout=%s, char=%s, write_response=%s, total_ble_dt=%.2fs)",
+                "%s summary (host=%s, mac=%s, mode=%s, connect_dt=%s, write_dt=%s, release_dt=%s, release_ok=%s, disconnect_dt=%s, disconnect_timeout=%s, char=%s, write_response=%s, booted=%s, wifi_up=%s, wifi_ip=%s, wifi_dt=%s, total_ble_dt=%.2fs)",
                 log_prefix,
                 self._host,
                 self._mac_address,
@@ -385,6 +385,10 @@ class EinkCanvasApiClient:
                 result.disconnect_timed_out,
                 result.used_char,
                 result.used_write_response,
+                result.booted,
+                result.wifi_up,
+                result.wifi_ip,
+                None if result.wifi_dt is None else f"{result.wifi_dt:.2f}s",
                 time.monotonic() - t0,
             )
 

@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/)**.
 This project adheres to **[Semantic Versioning](https://semver.org/)**.
 
+## [Unreleased]
+
+### Fixed
+- BLE wake often reported success while the Canvas stayed asleep (seen on 1.8.x firmware behind an ESPHome Bluetooth proxy), so uploads only worked when the device was already awake. The integration disconnected ~20–70ms after the wake pulse; the official app stays connected until the frame reports Wi-Fi up. BLE wake now does the same on firmware that exposes the `0xFFF0` status channel: it subscribes to `FFF1` notifications, sends the pulse, polls `{"cmd":"getInfo"}` on `FFF2` and keeps the link until the frame reports `"sta":2` (max 10s). Firmware without that channel gets the pulse plus a 1s hold. The debug summary now includes `booted`, `wifi_up`, `wifi_ip` and `wifi_dt`.
+
 ## [1.7.0] - 2026-07-29
 
 ### Added
